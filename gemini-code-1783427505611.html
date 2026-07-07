@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santudada</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+background:#000;
+overflow:hidden;
+height:100vh;
+font-family:Arial,sans-serif;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:1;
+}
+
+/* Container to center both text and images beautifully */
+.main-container {
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:25px;
+z-index:100;
+width: 90%;
+max-width: 450px;
+}
+
+.center{
+font-size:60px;
+font-weight:bold;
+color:#fff;
+text-align:center;
+text-shadow:
+0 0 10px #fff,
+0 0 20px #00ffff,
+0 0 40px #00ffff,
+0 0 80px #00ffff;
+animation:pulse 2s infinite;
+}
+
+/* Elegant Glowing Image Slider */
+.image-slider {
+width: 290px;
+height: 390px;
+border-radius: 20px;
+overflow: hidden;
+position: relative;
+border: 2.5px solid #00ffff;
+box-shadow: 0 0 25px rgba(0, 255, 255, 0.6);
+}
+
+.slide-img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+position: absolute;
+top: 0;
+left: 0;
+opacity: 0;
+transition: opacity 1s ease-in-out;
+}
+
+.slide-img.active {
+opacity: 1;
+}
+
+@keyframes pulse{
+0%,100%{
+transform: scale(1);
+}
+50%{
+transform: scale(1.06);
+}
+}
+
+.float{
+position:absolute;
+white-space:nowrap;
+font-weight:bold;
+pointer-events:none;
+user-select:none;
+z-index:20;
+animation:fly linear forwards;
+text-shadow:
+0 0 8px currentColor,
+0 0 18px currentColor,
+0 0 35px currentColor;
+}
+
+@keyframes fly{
+0%{
+transform:translateY(0) scale(.8);
+opacity:0;
+}
+10%{
+opacity:1;
+}
+90%{
+opacity:1;
+}
+100%{
+transform:translateY(-120vh) scale(1.2);
+opacity:0;
+}
+}
+
+.shooting{
+position:absolute;
+width:3px;
+height:3px;
+background:#fff;
+border-radius:50%;
+box-shadow:0 0 20px white;
+animation:shoot 2s linear forwards;
+z-index:5;
+}
+
+@keyframes shoot{
+0%{
+transform:translate(0,0);
+opacity:1;
+}
+100%{
+transform:translate(-500px,500px);
+opacity:0;
+}
+}
+
+/* Mobile Responsiveness */
+@media(max-width: 768px) {
+.center {
+font-size: 45px;
+}
+.image-slider {
+width: 240px;
+height: 330px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- Main Dashboard Container -->
+<div class="main-container">
+    <div class="center">
+        Santudada
+    </div>
+
+    <!-- Integrated Image Slideshow Container -->
+    <div class="image-slider">
+        <img class="slide-img active" src="IMG_20250914_093342_987.jpg" alt="Image 1">
+        <img class="slide-img" src="IMG-20260706-WA0007.jpg" alt="Image 2">
+        <img class="slide-img" src="IMG-20260706-WA0005.jpg" alt="Image 3">
+        <img class="slide-img" src="IMG-20260706-WA0006.jpg" alt="Image 4">
+        <img class="slide-img" src="IMG-20260706-WA0004.jpg" alt="Image 5">
+    </div>
+</div>
+
+<script>
+const colors=[
+"#ffffff",
+"#00ffff",
+"#00ff99",
+"#66ccff",
+"#99ffff"
+];
+
+function createText(){
+const t=document.createElement("div");
+t.className="float";
+t.innerHTML="❤️ Chora K Chh K Chh ❤️";
+t.style.left=Math.random()*95+"vw";
+t.style.top="105vh";
+t.style.fontSize=(22+Math.random()*22)+"px";
+t.style.color=colors[Math.floor(Math.random()*colors.length)];
+t.style.animationDuration=(7+Math.random()*4)+"s";
+document.body.appendChild(t);
+
+setTimeout(()=>{
+t.remove();
+},11000);
+}
+
+setInterval(createText,250);
+
+function shootingStar(){
+const s=document.createElement("div");
+s.className="shooting";
+s.style.left=Math.random()*100+"vw";
+s.style.top=Math.random()*40+"vh";
+document.body.appendChild(s);
+
+setTimeout(()=>{
+s.remove();
+},2000);
+}
+
+setInterval(shootingStar,1800);
+
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize",resize);
+
+const stars=[];
+for(let i=0;i<220;i++){
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2,
+a:Math.random(),
+d:(Math.random()*0.02)+0.005
+});
+}
+
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+for(const s of stars){
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+ctx.fillStyle="rgba(255,255,255,"+s.a+")";
+ctx.fill();
+s.a+=s.d;
+if(s.a>=1||s.a<=0){
+s.d=-s.d;
+}
+}
+requestAnimationFrame(animate);
+}
+
+animate();
+
+/* Image Slider Crossfade Logic */
+const slides = document.querySelectorAll(".slide-img");
+if (slides.length > 0) {
+    let currentSlide = 0;
+    setInterval(() => {
+        slides[currentSlide].classList.remove("active");
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add("active");
+    }, 3000); // Transitions every 3 seconds
+}
+</script>
+
+</body>
+</html>
